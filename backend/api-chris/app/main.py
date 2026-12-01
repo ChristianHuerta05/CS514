@@ -1,48 +1,132 @@
-from fastapi import FastAPI, HTTPException
+import os
+import bcrypt
+import jwt
+from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 from app.db import engine
-import bcrypt
 
 app = FastAPI()
+SECRET = os.getenv("JWT_SECRET", "secret")
 
-@app.get("/auth/db_test")
-def health():
-    with engine.connect() as conn:
-        conn.execute(text("SELECT 1"))
-    return {"status": "healthy"}
 
-@app.get("/")
-def home():
-    return {"message": "Hello!!!"}
 
-class SignupRequest(BaseModel):
+def query(sql, params={}):
+    with engine.begin() as conn:
+        result = conn.execute(text(sql), params)
+        if result.returns_rows:
+            return [dict(row._mapping) for row in result]
+        return []
+
+
+def get_user_id(authorization):
+    try:
+        token = authorization.replace("Bearer ", "")
+        return jwt.decode(token, SECRET, algorithms=["HS256"])["user_id"]
+    except Exception:
+        raise HTTPException(401, "Invalid token")
+
+
+class Signup(BaseModel):
     name: str
     email: str
     password: str
 
+class Login(BaseModel):
+    email: str
+    password: str
+
+class UpdateUser(BaseModel):
+    name: str | None = None
+    email: str | None = None
+
+class UpdateTicketType(BaseModel):
+    price: float | None = None
+    quantity_total: int | None = None
+
+
 @app.post("/auth/signup")
-def signup(request: SignupRequest):
-    password_hash = bcrypt.hashpw(request.password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+def signup(body: Signup):
+    if query("SELECT id FROM users WHERE email = :email", {"email": body.email}):
+        raise HTTPException(409, "Email already in use")
 
-    with engine.begin() as conn:
-        exists = conn.execute(text("SELECT id FROM users WHERE email = :email"), {"email": request.email}).fetchone()
-        if exists:
-            raise HTTPException(status_code=409, detail="Email already in")
-        
-        response = conn.execute(
-            text("INSERT INTO users (name, email, password_hash) VALUES (:name, :email, :password_hash) RETURNING id, name, email, created_at"),
-            {"name": request.name,"email": request.email,"password_hash": password_hash}
-        )
-        new_user_info = response.fetchone()
+    hashed = bcrypt.hashpw(body.password.encode(), bcrypt.gensalt()).decode()
+    user = query(
+        "INSERT INTO users (name, email, password_hash) VALUES (:name, :email, :hash) "
+        "RETURNING id, name, email, created_at",
+        {"name": body.name, "email": body.email, "hash": hashed},
+    )[0]
+    user["created_at"] = str(user["created_at"])
+    return JSONResponse(status_code=201, content=user)
 
-    return JSONResponse(
-        status_code=201,
-        content={
-            "id": new_user_info.id,
-            "name": new_user_info.name,
-            "email": new_user_info.email,
-            "created_at": str(new_user_info.created_at),
-        },
+
+@app.post("/auth/login")
+def login(body: Login):
+    rows = query("SELECT id, password_hash FROM users WHERE email = :email", {"email": body.email})
+    if not rows or not bcrypt.checkpw(body.password.encode(), rows[0]["password_hash"].encode()):
+        raise HTTPException(401, "Invalid credentials")
+    return {"token": jwt.encode({"user_id": rows[0]["id"]}, SECRET, algorithm="HS256")}
+
+
+@app.get("/users/me")
+def get_me(authorization: str = Header("")):
+    rows = query("SELECT id, name, email, created_at FROM users WHERE id = :id", {"id": get_user_id(authorization)})
+    if not rows:
+        raise HTTPException(404, "User not found")
+    rows[0]["created_at"] = str(rows[0]["created_at"])
+    return rows[0]
+
+
+@app.patch("/users/me")
+def update_me(body: UpdateUser, authorization: str = Header("")):
+    user_id = get_user_id(authorization)
+    if body.email and query("SELECT id FROM users WHERE email = :email AND id != :id", {"email": body.email, "id": user_id}):
+        raise HTTPException(409, "Email already in use")
+    rows = query(
+        "UPDATE users SET name = COALESCE(:name, name), email = COALESCE(:email, email) "
+        "WHERE id = :id RETURNING id, name, email, created_at",
+        {"name": body.name, "email": body.email, "id": user_id},
     )
+    rows[0]["created_at"] = str(rows[0]["created_at"])
+    return rows[0]
+
+
+@app.get("/users/me/tickets")
+def my_tickets(authorization: str = Header("")):
+    return query(
+        "SELECT id, order_id, ticket_type_id, status, qr_code FROM tickets WHERE owner_id = :id",
+        {"id": get_user_id(authorization)},
+    )
+
+
+@app.get("/users/me/orders")
+def my_orders(authorization: str = Header("")):
+    rows = query(
+        "SELECT id, event_id, status, total, created_at FROM orders WHERE user_id = :id",
+        {"id": get_user_id(authorization)},
+    )
+    for r in rows:
+        r["total"] = str(r["total"])
+        r["created_at"] = str(r["created_at"])
+    return rows
+
+
+@app.patch("/ticket-types/{id}")
+def update_ticket_type(id: int, body: UpdateTicketType, authorization: str = Header("")):
+    get_user_id(authorization)
+    rows = query(
+        "UPDATE ticket_types SET price = COALESCE(:price, price), quantity_total = COALESCE(:qty, quantity_total) "
+        "WHERE id = :id RETURNING id, event_id, name, price, quantity_total, quantity_sold",
+        {"price": body.price, "qty": body.quantity_total, "id": id},
+    )
+    if not rows:
+        raise HTTPException(404, "Ticket type not found")
+    rows[0]["price"] = str(rows[0]["price"])
+    return rows[0]
+
+
+@app.get("/auth/db_test")
+def db_test():
+    query("SELECT 1")
+    return {"status": "healthy"}

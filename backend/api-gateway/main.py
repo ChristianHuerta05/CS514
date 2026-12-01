@@ -15,6 +15,7 @@ app.add_middleware(
 URLS = {
     "auth": os.getenv("API_CHRIS_URL"),
     "users": os.getenv("API_CHRIS_URL"),
+    "ticket-types": os.getenv("API_CHRIS_URL"),
     "events": os.getenv("API_JACK_URL"),
     "venues": os.getenv("API_JACK_URL"),
     "orders": os.getenv("API_JURNE_URL"),
