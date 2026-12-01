@@ -47,3 +47,11 @@ CREATE TABLE tickets (
   status         VARCHAR(20) DEFAULT 'ready',
   qr_code        VARCHAR(255) UNIQUE
 );
+
+CREATE TABLE user_signals (
+  id      SERIAL PRIMARY KEY,
+  user_id INT REFERENCES users(id),
+  kind    VARCHAR(20),   -- ip, device, card, address
+  value   VARCHAR(255),
+  UNIQUE (user_id, kind, value)
+);
