@@ -55,3 +55,12 @@ CREATE TABLE user_signals (
   value   VARCHAR(255),
   UNIQUE (user_id, kind, value)
 );
+
+
+CREATE TABLE order_items (
+    id             SERIAL PRIMARY KEY,
+    order_id       INT REFERENCES orders(id),
+    ticket_type_id INT REFERENCES ticket_types(id),
+    quantity       INT NOT NULL,
+    unit_price     NUMERIC(10,2) NOT NULL
+);
