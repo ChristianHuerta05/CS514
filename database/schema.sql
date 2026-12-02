@@ -65,3 +65,11 @@ CREATE TABLE queue_entries (
   joined_at TIMESTAMP DEFAULT LOCALTIMESTAMP,
   UNIQUE (event_id, user_id)
 );
+
+CREATE TABLE order_items (
+    id             SERIAL PRIMARY KEY,
+    order_id       INT REFERENCES orders(id),
+    ticket_type_id INT REFERENCES ticket_types(id),
+    quantity       INT NOT NULL,
+    unit_price     NUMERIC(10,2) NOT NULL
+);

@@ -15,7 +15,7 @@ class OrdersController < ApplicationController
 
       params[:items].each do |item|
         ticket_type = TicketType.find(item[:ticket_type_id])
-        quantity = Integer(item[:quantity], 10)
+        quantity = Integer(item[:quantity].to_s, 10)
 
         raise ArgumentError, "Quantity must be greater than zero" unless quantity > 0
 
