@@ -47,7 +47,7 @@ export default function Show() {
         hold?.event_id === event.id
           ? hold.items.find((item) => item.ticket_type_id === tier.id)?.quantity || 0
           : 0
-      initial[tier.id] = Math.min(held, Math.min(MAX_PER, left(tier)))
+      initial[tier.id] = Math.min(held, Math.min(maxTickets, left(tier)))
     }
     setQty(initial)
   }, [event?.id])
@@ -101,7 +101,7 @@ export default function Show() {
       .map((tier) => ({ ticket_type_id: tier.id, quantity: qty[tier.id] || 0 }))
       .filter((item) => item.quantity > 0)
     if (!items.length) return
-    setHold({ event_id: event.id, items })
+    setHold({ event_id: event.id, items, purchasePass: queue?.purchase_pass ?? null })
     navigate('/window')
   }
 

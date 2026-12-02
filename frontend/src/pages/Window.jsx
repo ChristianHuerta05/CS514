@@ -104,6 +104,7 @@ export default function Window() {
         name: name.trim(),
         event,
         items: lines.map((line) => ({ ticket_type_id: line.ticket_type_id, quantity: line.quantity })),
+        purchasePass: hold.purchasePass ?? null,
       })
       if (paid) setReceipt(paid)
     } catch (err) {
