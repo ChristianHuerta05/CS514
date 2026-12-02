@@ -55,3 +55,13 @@ CREATE TABLE user_signals (
   value   VARCHAR(255),
   UNIQUE (user_id, kind, value)
 );
+
+CREATE TABLE queue_entries (
+  id        SERIAL PRIMARY KEY,
+  event_id  INT REFERENCES events(id),
+  user_id   INT REFERENCES users(id),
+  ip_subnet VARCHAR(64),
+  sort_key  DOUBLE PRECISION,  -- random [0,1) if joined before onsale, else epoch seconds
+  joined_at TIMESTAMP DEFAULT LOCALTIMESTAMP,
+  UNIQUE (event_id, user_id)
+);
