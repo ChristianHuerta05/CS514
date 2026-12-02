@@ -7,7 +7,7 @@ import { useSession } from '../session'
 import Stub from '../components/Stub'
 
 export default function Home() {
-  const { events } = useCatalog()
+  const { events, loading } = useCatalog()
   const { left, blocked } = useSession()
   const [params, setParams] = useSearchParams()
   const city = params.get('city') || ''
@@ -39,6 +39,10 @@ export default function Home() {
 
   if (blocked) {
     return <p className="empty">Unusual activity detected, you have been locked out for 15 seconds.</p>
+  }
+
+  if (loading) {
+    return <p className="empty">Loading shows…</p>
   }
 
   return (

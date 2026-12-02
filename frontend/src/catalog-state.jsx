@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { fallbackEvents, loadEvents } from './api/client'
+import { loadEvents } from './api/client'
 import { isHoneypotEventId } from './data/traps'
 
 const CatalogContext = createContext(null)
@@ -9,12 +9,16 @@ function withoutHoneypot(list) {
 }
 
 export function CatalogProvider({ children }) {
-  const [events, setEvents] = useState(fallbackEvents)
+  const [events, setEvents] = useState([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancel = false
     loadEvents().then((list) => {
-      if (!cancel && list?.length) setEvents(withoutHoneypot(list))
+      if (!cancel) {
+        if (list?.length) setEvents(withoutHoneypot(list))
+        setLoading(false)
+      }
     })
     return () => {
       cancel = true
@@ -27,9 +31,10 @@ export function CatalogProvider({ children }) {
     )
     return {
       events: sorted,
+      loading,
       getEvent: (id) => sorted.find((event) => String(event.id) === String(id)) || null,
     }
-  }, [events])
+  }, [events, loading])
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getHouseholdLimit, saveBilling } from '../api/client'
 import { useCatalog } from '../catalog-state'
 import { dateLine, money } from '../format'
 import { useSession } from '../session'
@@ -7,9 +8,24 @@ import Stub from '../components/Stub'
 
 export default function Window() {
   const { getEvent } = useCatalog()
-  const { hold, user, pay, clearHold } = useSession()
+  const { hold, user, pay, clearHold, token } = useSession()
   const [name, setName] = useState(user?.name || '')
+  const [cardNumber, setCardNumber] = useState('')
+  const [billingAddress, setBillingAddress] = useState('')
   const [receipt, setReceipt] = useState(null)
+  const [pending, setPending] = useState(false)
+  const [payError, setPayError] = useState('')
+
+  if (!token) {
+    return (
+      <section className="window">
+        <h2>Sign in first.</h2>
+        <p className="note">
+          <Link to="/account">Sign in or sign up</Link> to buy tickets.
+        </p>
+      </section>
+    )
+  }
 
   if (receipt) {
     const event = getEvent(receipt.order.event_id)
@@ -60,15 +76,41 @@ export default function Window() {
     .filter(Boolean)
 
   const total = lines.reduce((sum, line) => sum + line.line, 0)
+  const totalQty = lines.reduce((sum, line) => sum + line.quantity, 0)
 
-  function onPay(formEvent) {
+  async function onPay(formEvent) {
     formEvent.preventDefault()
-    const paid = pay({
-      name: name.trim(),
-      event,
-      items: lines.map((line) => ({ ticket_type_id: line.ticket_type_id, quantity: line.quantity })),
-    })
-    if (paid) setReceipt(paid)
+    setPending(true)
+    setPayError('')
+
+    if (token) {
+      try {
+        await saveBilling(token, { card_number: cardNumber, billing_address: billingAddress })
+        const limit = await getHouseholdLimit(token, event.id)
+        if (limit && totalQty > limit.remaining) {
+          setPayError(
+            `Household limit: ${limit.remaining} ticket${limit.remaining === 1 ? '' : 's'} remaining for this event across all linked accounts.`,
+          )
+          setPending(false)
+          return
+        }
+      } catch {
+        console.warn('Billing signal error')
+      }
+    }
+
+    try {
+      const paid = await pay({
+        name: name.trim(),
+        event,
+        items: lines.map((line) => ({ ticket_type_id: line.ticket_type_id, quantity: line.quantity })),
+      })
+      if (paid) setReceipt(paid)
+    } catch (err) {
+      setPayError(err.message || 'Payment failed. Try again.')
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -108,9 +150,34 @@ export default function Window() {
             autoComplete="name"
           />
         </label>
+        {token && (
+          <>
+            <label className="slip-name">
+              Card number
+              <input
+                value={cardNumber}
+                onChange={(e) => setCardNumber(e.target.value)}
+                placeholder="1234 5678 9012 3456"
+                required
+                autoComplete="cc-number"
+              />
+            </label>
+            <label className="slip-name">
+              Billing address
+              <input
+                value={billingAddress}
+                onChange={(e) => setBillingAddress(e.target.value)}
+                placeholder="123 Main St, City, State"
+                required
+                autoComplete="street-address"
+              />
+            </label>
+          </>
+        )}
+        {payError ? <p className="form-note">{payError}</p> : null}
         <div className="slip-actions">
-          <button type="submit" className="ink-btn">
-            Pay
+          <button type="submit" className="ink-btn" disabled={pending}>
+            {pending ? 'Processing…' : 'Pay'}
           </button>
           <button type="button" className="text-btn" onClick={clearHold}>
             Drop the hold

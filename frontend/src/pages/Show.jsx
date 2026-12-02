@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { fetchEvent } from '../api/client'
+import { fetchEvent, getQueueStatus, joinQueue } from '../api/client'
 import { useCatalog } from '../catalog-state'
 import { isHoneypotEventId } from '../data/traps'
 import { dateLine, dateParts, money } from '../format'
@@ -12,9 +12,16 @@ export default function Show() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { getEvent } = useCatalog()
-  const { hold, setHold, left, blocked, markBlocked } = useSession()
+  const { hold, setHold, left, blocked, markBlocked, token } = useSession()
   const event = getEvent(id)
   const [qty, setQty] = useState({})
+  const [queue, setQueue] = useState(null)
+  const [queuePending, setQueuePending] = useState(false)
+  const [queueError, setQueueError] = useState('')
+
+  const isOnSale = Boolean(event?.onsale_at && new Date(event.onsale_at) <= new Date())
+  const needsQueue = isOnSale && Boolean(token)
+  const canGoToWindow = Boolean(token) && (!needsQueue || Boolean(queue?.admitted))
 
   useEffect(() => {
     if (blocked) {
@@ -39,6 +46,24 @@ export default function Show() {
     }
     setQty(initial)
   }, [event?.id])
+
+  useEffect(() => {
+    setQueue(null)
+    setQueueError('')
+  }, [id])
+
+  useEffect(() => {
+    if (!queue || queue.admitted) return
+    const interval = setInterval(async () => {
+      try {
+        const status = await getQueueStatus(token, Number(id))
+        setQueue((prev) => ({ ...prev, ...status }))
+      } catch (err) {
+        if (err.status !== 429) setQueueError(err.message || 'Queue error.')
+      }
+    }, 2500)
+    return () => clearInterval(interval)
+  }, [queue?.admitted, token, id])
 
   if (blocked || isHoneypotEventId(id)) {
     return <p className="empty">Access to the counter has been revoked.</p>
@@ -73,6 +98,20 @@ export default function Show() {
     if (!items.length) return
     setHold({ event_id: event.id, items })
     navigate('/window')
+  }
+
+  async function handleJoinQueue() {
+    if (!token) return
+    setQueuePending(true)
+    setQueueError('')
+    try {
+      const result = await joinQueue(token, Number(id))
+      setQueue({ ...result, admitted: false })
+    } catch (err) {
+      setQueueError(err.message || 'Could not join queue.')
+    } finally {
+      setQueuePending(false)
+    }
   }
 
   return (
@@ -134,11 +173,39 @@ export default function Show() {
         )}
       </div>
 
+      {needsQueue && (
+        <div className="price-board">
+          <h3 className="kicker">Queue</h3>
+          {!queue ? (
+            <>
+              <p className="note">A queue pass is required to purchase tickets for this show.</p>
+              <button
+                type="button"
+                className="text-btn"
+                onClick={handleJoinQueue}
+                disabled={queuePending}
+              >
+                {queuePending ? 'Joining…' : 'Join queue'}
+              </button>
+              {queueError ? <p className="form-note">{queueError}</p> : null}
+            </>
+          ) : !queue.admitted ? (
+            <p className="note">Position {queue.position} in queue · Waiting for admission…</p>
+          ) : (
+            <p className="kicker">Admitted · Select tickets above and go to window.</p>
+          )}
+        </div>
+      )}
+
       <div className="holdbar">
         <p>{count === 0 ? 'Nothing held' : `${count} held · ${money(total, true)}`}</p>
-        <button type="button" onClick={takeToWindow} disabled={count === 0}>
-          To the window
-        </button>
+        {!token ? (
+          <Link to="/account" className="ink-btn">Sign in to buy</Link>
+        ) : (
+          <button type="button" onClick={takeToWindow} disabled={count === 0 || !canGoToWindow}>
+            {needsQueue && !queue?.admitted ? 'Queue pass required' : 'To the window'}
+          </button>
+        )}
       </div>
     </article>
   )
