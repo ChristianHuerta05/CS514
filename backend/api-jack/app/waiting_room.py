@@ -114,12 +114,15 @@ def status(event_id):
     pos = position(event_id, rows[0]["sort_key"])
     if pos > float(rows[0]["since"] or 0) * ADMIT_PER_MINUTE / 60:
         return jsonify(position=pos, admitted=False)
+
+    issued_at = int(time.time())    
     purchase_pass = jwt.encode(
         {
             "user_id": user_id,
             "event_id": event_id,
             "kind": "queue_pass",
-            "exp": int(time.time()) + PASS_MINUTES * 60,
+            "iat": issued_at,
+            "exp": issued_at + PASS_MINUTES * 60,
         },
         SECRET,
         algorithm="HS256",

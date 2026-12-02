@@ -6,11 +6,19 @@ class OrdersController < ApplicationController
   # POST /orders
   def create
 
+    event = Event.find(params[:event_id])
+    _pass_claims, pass_issued_at = validate_purchase_pass!(event)
+    checkout_delay_ms =
+      pass_issued_at ? ((Time.current - pass_issued_at) * 1000).round : nil
+
     Order.transaction do
       @order = current_user.orders.create!(
-        event_id: params[:event_id],
+        event: event,
         status: "pending",
-        total: 0
+        total: 0,
+        purchase_pass_issued_at: pass_issued_at,
+        checkout_delay_ms: checkout_delay_ms,
+        velocity_flagged: checkout_delay_ms.present? && checkout_delay_ms < 1_000
       )
 
       params[:items].each do |item|
@@ -111,9 +119,44 @@ class OrdersController < ApplicationController
 
   private
 
+  def validate_purchase_pass!(event)
+    pass = params[:purchase_pass].to_s
+    sale_started = event.onsale_at.present? && event.onsale_at <= Time.current
+
+    if pass.blank?
+      raise ArgumentError, "Purchase pass required" if sale_started
+      return [nil, nil]
+    end
+
+    claims = JWT.decode(
+      pass,
+      ENV.fetch("JWT_SECRET"),
+      true,
+      algorithm: "HS256"
+    ).first
+
+    valid =
+      claims["kind"] == "queue_pass" &&
+      claims["user_id"].to_i == current_user.id &&
+      claims["event_id"].to_i == event.id
+
+    raise ArgumentError, "Invalid purchase pass" unless valid
+
+    issued_at = Time.at(Integer(claims.fetch("iat"))).utc
+
+    if issued_at > Time.current + 30.seconds
+      raise ArgumentError, "Invalid purchase pass timestamp"
+    end
+
+    [claims, issued_at]
+  rescue JWT::DecodeError, KeyError, TypeError
+    raise ArgumentError, "Invalid or expired purchase pass"
+  end
+
   def set_order
     @order = current_user.orders.find(params[:id])
   rescue ActiveRecord::RecordNotFound
     render json: { error: "Order not found" }, status: :not_found
   end
 end
+

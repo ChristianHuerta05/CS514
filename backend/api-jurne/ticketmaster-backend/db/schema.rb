@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_001205) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_202536) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_001205) do
     t.string "status", limit: 20, default: "pending"
     t.decimal "total", precision: 10, scale: 2
     t.datetime "created_at", precision: nil, default: -> { "now()" }
+    t.datetime "purchase_pass_issued_at"
+    t.integer "checkout_delay_ms"
+    t.boolean "velocity_flagged", default: false, null: false
+  end
+
+  create_table "queue_entries", id: :serial, force: :cascade do |t|
+    t.integer "event_id"
+    t.integer "user_id"
+    t.string "ip_subnet", limit: 64
+    t.float "sort_key"
+    t.datetime "joined_at", precision: nil
+
+    t.unique_constraint ["event_id", "user_id"], name: "queue_entries_event_id_user_id_key"
   end
 
   create_table "ticket_types", id: :serial, force: :cascade do |t|
@@ -69,8 +82,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_001205) do
     t.string "password_hash", limit: 255, null: false
     t.string "name", limit: 100
     t.datetime "created_at", precision: nil, default: -> { "now()" }
+    t.integer "trust_level", default: 0
+    t.string "phone", limit: 20
 
     t.unique_constraint ["email"], name: "users_email_key"
+    t.unique_constraint ["phone"], name: "users_phone_key"
   end
 
   create_table "venues", id: :serial, force: :cascade do |t|
@@ -84,6 +100,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_001205) do
   add_foreign_key "order_items", "ticket_types"
   add_foreign_key "orders", "events", name: "orders_event_id_fkey"
   add_foreign_key "orders", "users", name: "orders_user_id_fkey"
+  add_foreign_key "queue_entries", "events", name: "queue_entries_event_id_fkey"
+  add_foreign_key "queue_entries", "users", name: "queue_entries_user_id_fkey"
   add_foreign_key "ticket_types", "events", name: "ticket_types_event_id_fkey"
   add_foreign_key "tickets", "orders", name: "tickets_order_id_fkey"
   add_foreign_key "tickets", "ticket_types", name: "tickets_ticket_type_id_fkey"

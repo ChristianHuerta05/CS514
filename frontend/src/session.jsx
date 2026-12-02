@@ -163,16 +163,23 @@ export function SessionProvider({ children }) {
         }));
         return updated;
       },
-      async pay({ name, event, items }) {
+      async pay({ name, event, items, purchasePass }) {
         if (blocked) return null;
 
-        const order = await createOrder(state.token, {
-            event_id: event.id,
-            items: items.map((i) => ({
-              ticket_type_id: i.ticket_type_id,
-              quantity: i.quantity,
-            })),
-          });
+        const orderBody = {
+          event_id: event.id,
+          items: items.map((i) => ({
+            ticket_type_id: i.ticket_type_id,
+            quantity: i.quantity,
+          })),
+        }
+
+        if (purchasePass) {
+          orderBody.purchase_pass = purchasePass
+        }
+
+        const order = await createOrder(state.token, orderBody)
+        
           const paidOrder = await payOrder(state.token, order.id);
           const [allOrders, allTickets] = await Promise.all([
             getMyOrders(state.token),
