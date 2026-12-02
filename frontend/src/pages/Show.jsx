@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { fetchEvent, getQueueStatus, joinQueue } from '../api/client'
+import { fetchEvent, getQueueStatus, getTrust, joinQueue } from '../api/client'
 import { useCatalog } from '../catalog-state'
 import { isHoneypotEventId } from '../data/traps'
 import { dateLine, dateParts, money } from '../format'
 import { useSession } from '../session'
 
-const MAX_PER = 6
+const DEFAULT_MAX = 2
 
 export default function Show() {
   const { id } = useParams()
@@ -18,6 +18,11 @@ export default function Show() {
   const [queue, setQueue] = useState(null)
   const [queuePending, setQueuePending] = useState(false)
   const [queueError, setQueueError] = useState('')
+  const [maxTickets, setMaxTickets] = useState(DEFAULT_MAX)
+
+  useEffect(() => {
+    if (token) getTrust(token).then((t) => t && setMaxTickets(t.max_tickets)).catch(() => {})
+  }, [token])
 
   const isOnSale = Boolean(event?.onsale_at && new Date(event.onsale_at) <= new Date())
   const needsQueue = isOnSale && Boolean(token)
@@ -138,7 +143,7 @@ export default function Show() {
           <ul className="tiers">
             {event.ticket_types.map((tier) => {
               const remaining = left(tier)
-              const cap = Math.min(MAX_PER, remaining)
+              const cap = Math.min(remaining, maxTickets - count + (qty[tier.id] || 0))
               const countForTier = qty[tier.id] || 0
               return (
                 <li key={tier.id} className={remaining === 0 ? 'tier gone' : 'tier'}>
@@ -198,7 +203,7 @@ export default function Show() {
       )}
 
       <div className="holdbar">
-        <p>{count === 0 ? 'Nothing held' : `${count} held · ${money(total, true)}`}</p>
+        <p>{count === 0 ? 'Nothing held' : `${count} held · ${money(total, true)}`} · Limit {maxTickets} per show</p>
         {!token ? (
           <Link to="/account" className="ink-btn">Sign in to buy</Link>
         ) : (

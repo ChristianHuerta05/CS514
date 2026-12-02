@@ -306,3 +306,43 @@ export async function getQueueStatus(token, eventId) {
   }
   return data
 }
+
+export async function getTrust(token) {
+  try {
+    const res = await fetch(`${GATEWAY}/trust/me`, { headers: authHeaders(token) })
+    if (!res.ok) return null
+    return readJson(res)
+  } catch {
+    return null
+  }
+}
+
+export async function sendCode(token, phone) {
+  const res = await fetch(`${GATEWAY}/trust/send`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ phone }),
+  })
+  const data = await readJson(res)
+  if (!res.ok) {
+    const error = new Error(data?.detail || 'Could not send code.')
+    error.status = res.status
+    throw error
+  }
+  return data
+}
+
+export async function confirmCode(token, code) {
+  const res = await fetch(`${GATEWAY}/trust/confirm`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ code }),
+  })
+  const data = await readJson(res)
+  if (!res.ok) {
+    const error = new Error(data?.detail || 'Wrong code.')
+    error.status = res.status
+    throw error
+  }
+  return data
+}

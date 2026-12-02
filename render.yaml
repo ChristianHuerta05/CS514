@@ -46,6 +46,22 @@ services:
         generateValue: true
 
   - type: web
+    name: api-felipe
+    runtime: python
+    region: oregon
+    plan: free
+    rootDir: backend/api-felipe
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.12"
+
+  - type: web
     name: api-gateway
     runtime: python
     region: oregon
@@ -59,6 +75,8 @@ services:
       - key: API_JACK_URL
         sync: false
       - key: API_JURNE_URL
+        sync: false
+      - key: API_FELIPE_URL
         sync: false
       - key: PYTHON_VERSION
         value: "3.12"

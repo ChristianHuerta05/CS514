@@ -1,10 +1,72 @@
-import { useState } from 'react'
-import { getMe, login as apiLogin, signup } from '../api/client'
+import { useState, useEffect } from 'react'
+import { confirmCode, getMe, getTrust, login as apiLogin, sendCode, signup } from '../api/client'
 import { dateLine } from '../format'
 import { useSession } from '../session'
 
+function Verify({ token }) {
+  const [trust, setTrust] = useState(null)
+  const [phone, setPhone] = useState('')
+  const [code, setCode] = useState('')
+  const [demoCode, setDemoCode] = useState('')
+  const [note, setNote] = useState('')
+
+  useEffect(() => {
+    if (token) getTrust(token).then(setTrust).catch(() => {})
+  }, [token])
+
+  if (!trust) return null
+
+  async function onSend(e) {
+    e.preventDefault()
+    try {
+      setDemoCode((await sendCode(token, phone)).demo_code)
+      setNote('')
+    } catch (err) {
+      setNote(err.message)
+    }
+  }
+
+  async function onConfirm(e) {
+    e.preventDefault()
+    try {
+      setTrust(await confirmCode(token, code))
+      setNote('')
+    } catch (err) {
+      setNote(err.message)
+    }
+  }
+
+  return (
+    <div>
+      <p className="cap">
+        {trust.trust_level === 1 ? 'Phone verified' : 'Not verified'} · up to {trust.max_tickets} tickets per show
+      </p>
+      {trust.trust_level === 0 && !demoCode ? (
+        <form className="book" onSubmit={onSend}>
+          <label>
+            Phone
+            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+          </label>
+          <button type="submit" className="ink-btn">Send code</button>
+        </form>
+      ) : null}
+      {trust.trust_level === 0 && demoCode ? (
+        <form className="book" onSubmit={onConfirm}>
+          <p className="note">Demo code: {demoCode}</p>
+          <label>
+            Code
+            <input value={code} onChange={(e) => setCode(e.target.value)} required />
+          </label>
+          <button type="submit" className="ink-btn">Verify</button>
+        </form>
+      ) : null}
+      {note ? <p className="form-note">{note}</p> : null}
+    </div>
+  )
+}
+
 export default function Account() {
-  const { user, signIn, signOut, updateProfile } = useSession()
+  const { user, token, signIn, signOut, updateProfile } = useSession()
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -41,6 +103,7 @@ export default function Account() {
         <p className="account-email">{user.email}</p>
         {user.created_at ? <p className="cap">Opened {dateLine(user.created_at)}</p> : null}
         <p className="note">This name is on the book.</p>
+        <Verify token={token} />
         {!editing && (
           <button
             type="button"
