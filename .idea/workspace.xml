@@ -2,18 +2,13 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="c2364ff7-9c0b-4fd2-89b6-baa680e899ea" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/models/order.rb" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/models/order_item.rb" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/models/ticket.rb" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/models/ticket_type.rb" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/models/user.rb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/models/event.rb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/.idea/ticketmaster-backend.iml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/.idea/ticketmaster-backend.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/Gemfile" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/Gemfile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/Gemfile.lock" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/Gemfile.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/controllers/application_controller.rb" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/controllers/application_controller.rb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/controllers/orders_controller.rb" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/app/controllers/orders_controller.rb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/config/database.yml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-jurne/ticketmaster-backend/config/database.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/database/schema.sql" beforeDir="false" afterPath="$PROJECT_DIR$/database/schema.sql" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
