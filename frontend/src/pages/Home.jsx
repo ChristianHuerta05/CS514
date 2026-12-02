@@ -8,7 +8,7 @@ import Stub from '../components/Stub'
 
 export default function Home() {
   const { events } = useCatalog()
-  const { left } = useSession()
+  const { left, blocked } = useSession()
   const [params, setParams] = useSearchParams()
   const city = params.get('city') || ''
   const from = params.get('from') || ''
@@ -36,6 +36,10 @@ export default function Home() {
   }
 
   const filtering = Boolean(city || from || to)
+
+  if (blocked) {
+    return <p className="empty">Unusual activity detected, you have been locked out for 15 seconds.</p>
+  }
 
   return (
     <>

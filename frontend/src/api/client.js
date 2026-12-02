@@ -1,6 +1,15 @@
 import { counterEvents, normalize, venues } from '../data/catalog'
+import { isHoneypotEventId } from '../data/traps'
 
 export const GATEWAY = 'https://api-gateway-k909.onrender.com'
+
+export class BlockedError extends Error {
+  constructor(message = 'Session revoked.') {
+    super(message)
+    this.name = 'BlockedError'
+    this.status = 403
+  }
+}
 
 async function readJson(res) {
   try {
@@ -10,20 +19,29 @@ async function readJson(res) {
   }
 }
 
+function throwIfBlocked(res, data) {
+  if (res.status !== 403) return
+  const message = typeof data?.message === 'string' ? data.message : 'Session revoked.'
+  throw new BlockedError(message)
+}
+
 export async function loadEvents() {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 8000)
   try {
     const res = await fetch(`${GATEWAY}/events`, { signal: controller.signal })
-    if (!res.ok) return null
     const data = await readJson(res)
+    if (res.status === 403) return null
+    if (!res.ok) return null
     if (!Array.isArray(data) || data.length === 0) return null
 
-    let list = data.map((event) => normalize(event, venues))
+    let list = data
+      .filter((event) => !isHoneypotEventId(event?.id))
+      .map((event) => normalize(event, venues))
     if (list.some((event) => event.ticket_types.length === 0)) {
       const detailed = await Promise.all(
         list.map(async (event) => {
-          if (event.ticket_types.length) return event
+          if (event.ticket_types.length || isHoneypotEventId(event.id)) return event
           const full = await fetchEvent(event.id)
           return full ? normalize({ ...event, ...full }, venues) : event
         }),
@@ -43,11 +61,13 @@ export async function fetchEvent(id) {
   const timer = setTimeout(() => controller.abort(), 8000)
   try {
     const res = await fetch(`${GATEWAY}/events/${id}`, { signal: controller.signal })
-    if (!res.ok) return null
     const data = await readJson(res)
+    throwIfBlocked(res, data)
+    if (!res.ok) return null
     if (!data || typeof data !== 'object') return null
     return data
-  } catch {
+  } catch (error) {
+    if (error instanceof BlockedError) throw error
     return null
   } finally {
     clearTimeout(timer)

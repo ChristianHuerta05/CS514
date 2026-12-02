@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { fetchEvent } from '../api/client'
 import { useCatalog } from '../catalog-state'
+import { isHoneypotEventId } from '../data/traps'
 import { dateLine, dateParts, money } from '../format'
 import { useSession } from '../session'
 
@@ -10,9 +12,20 @@ export default function Show() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { getEvent } = useCatalog()
-  const { hold, setHold, left } = useSession()
+  const { hold, setHold, left, blocked, markBlocked } = useSession()
   const event = getEvent(id)
   const [qty, setQty] = useState({})
+
+  useEffect(() => {
+    if (blocked) {
+      navigate('/', { replace: true })
+      return
+    }
+    if (!isHoneypotEventId(id)) return
+    markBlocked()
+    fetchEvent(id).catch(() => {})
+    navigate('/', { replace: true })
+  }, [blocked, id, markBlocked, navigate])
 
   useEffect(() => {
     if (!event) return
@@ -26,6 +39,10 @@ export default function Show() {
     }
     setQty(initial)
   }, [event?.id])
+
+  if (blocked || isHoneypotEventId(id)) {
+    return <p className="empty">Access to the counter has been revoked.</p>
+  }
 
   if (!event) {
     return (

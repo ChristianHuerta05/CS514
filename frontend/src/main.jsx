@@ -9,11 +9,11 @@ import './index.css'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <CatalogProvider>
-        <SessionProvider>
+      <SessionProvider>
+        <CatalogProvider>
           <App />
-        </SessionProvider>
-      </CatalogProvider>
+        </CatalogProvider>
+      </SessionProvider>
     </BrowserRouter>
   </StrictMode>,
 )

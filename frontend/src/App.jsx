@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import RequireOpen from './components/RequireOpen'
 import Account from './pages/Account'
 import Home from './pages/Home'
 import Show from './pages/Show'
@@ -11,10 +12,38 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/shows/:id" element={<Show />} />
-        <Route path="/window" element={<Window />} />
-        <Route path="/stubs" element={<Stubs />} />
-        <Route path="/account" element={<Account />} />
+        <Route
+          path="/shows/:id"
+          element={
+            <RequireOpen>
+              <Show />
+            </RequireOpen>
+          }
+        />
+        <Route
+          path="/window"
+          element={
+            <RequireOpen>
+              <Window />
+            </RequireOpen>
+          }
+        />
+        <Route
+          path="/stubs"
+          element={
+            <RequireOpen>
+              <Stubs />
+            </RequireOpen>
+          }
+        />
+        <Route
+          path="/account"
+          element={
+            <RequireOpen>
+              <Account />
+            </RequireOpen>
+          }
+        />
         <Route
           path="*"
           element={

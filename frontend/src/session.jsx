@@ -1,20 +1,27 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { BLOCK_MS } from './data/traps'
 
 const KEY = 'fairseat-counter'
 const SessionContext = createContext(null)
 
-const empty = { user: null, hold: null, orders: [], tickets: [] }
+const empty = { user: null, hold: null, orders: [], tickets: [], blockedUntil: null }
+
+function stillBlocked(blockedUntil) {
+  return typeof blockedUntil === 'number' && blockedUntil > Date.now()
+}
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return empty
     const saved = JSON.parse(raw)
+    const blockedUntil = stillBlocked(saved.blockedUntil) ? saved.blockedUntil : null
     return {
-      user: saved.user ?? null,
-      hold: saved.hold ?? null,
-      orders: Array.isArray(saved.orders) ? saved.orders : [],
-      tickets: Array.isArray(saved.tickets) ? saved.tickets : [],
+      user: blockedUntil ? null : (saved.user ?? null),
+      hold: blockedUntil ? null : (saved.hold ?? null),
+      orders: Array.isArray(saved.orders) && !blockedUntil ? saved.orders : [],
+      tickets: Array.isArray(saved.tickets) && !blockedUntil ? saved.tickets : [],
+      blockedUntil,
     }
   } catch {
     return empty
@@ -30,8 +37,27 @@ export function SessionProvider({ children }) {
   const [state, setState] = useState(load)
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    const toSave = stillBlocked(state.blockedUntil)
+      ? state
+      : { ...state, blockedUntil: null }
+    localStorage.setItem(KEY, JSON.stringify(toSave))
   }, [state])
+
+  useEffect(() => {
+    if (!stillBlocked(state.blockedUntil)) {
+      if (state.blockedUntil != null) {
+        setState((current) => ({ ...current, blockedUntil: null }))
+      }
+      return undefined
+    }
+    const wait = Math.max(0, state.blockedUntil - Date.now())
+    const timer = setTimeout(() => {
+      setState((current) => ({ ...current, blockedUntil: null }))
+    }, wait)
+    return () => clearTimeout(timer)
+  }, [state.blockedUntil])
+
+  const blocked = stillBlocked(state.blockedUntil)
 
   const sold = useMemo(() => {
     const map = {}
@@ -41,29 +67,43 @@ export function SessionProvider({ children }) {
     return map
   }, [state.tickets])
 
+  const markBlocked = useCallback(() => {
+    setState({
+      user: null,
+      hold: null,
+      orders: [],
+      tickets: [],
+      blockedUntil: Date.now() + BLOCK_MS,
+    })
+  }, [])
+
   const api = useMemo(() => {
     return {
       user: state.user,
       hold: state.hold,
       orders: state.orders,
       tickets: state.tickets,
+      blocked,
       sold,
+      markBlocked,
       left(tier) {
         return Math.max(0, Number(tier.remaining || 0) - (sold[tier.id] || 0))
       },
       setHold(hold) {
-        setState((current) => ({ ...current, hold }))
+        setState((current) => (stillBlocked(current.blockedUntil) ? current : { ...current, hold }))
       },
       clearHold() {
         setState((current) => ({ ...current, hold: null }))
       },
       signIn(user) {
-        setState((current) => ({ ...current, user }))
+        setState((current) => (stillBlocked(current.blockedUntil) ? current : { ...current, user }))
       },
       signOut() {
         setState((current) => ({ ...current, user: null }))
       },
       pay({ name, event, items }) {
+        if (blocked) return null
+
         const priced = items
           .map((item) => {
             const tier = event.ticket_types.find((row) => row.id === item.ticket_type_id)
@@ -115,7 +155,7 @@ export function SessionProvider({ children }) {
         return { order, tickets: made }
       },
     }
-  }, [sold, state])
+  }, [blocked, markBlocked, sold, state])
 
   return <SessionContext.Provider value={api}>{children}</SessionContext.Provider>
 }
