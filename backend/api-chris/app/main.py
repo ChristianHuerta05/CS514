@@ -2,7 +2,7 @@ import os
 import hashlib
 import bcrypt
 import jwt
-from fastapi import FastAPI, HTTPException, Header, Request
+from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
@@ -51,14 +51,6 @@ def save_signals(user_id, signals):
             )
 
 
-def request_signals(request):
-    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    return {
-        "ip": ip.rsplit(".", 1)[0] + ".x" if ip else None,
-        "device": request.headers.get("x-device-id"),
-    }
-
-
 class Signup(BaseModel):
     name: str
     email: str
@@ -82,7 +74,7 @@ class UpdateTicketType(BaseModel):
 
 
 @app.post("/auth/signup")
-def signup(body: Signup, request: Request):
+def signup(body: Signup):
     if query("SELECT id FROM users WHERE email = :email", {"email": body.email}):
         raise HTTPException(409, "Email already in use")
 
@@ -92,17 +84,15 @@ def signup(body: Signup, request: Request):
         "RETURNING id, name, email, created_at",
         {"name": body.name, "email": body.email, "hash": hashed},
     )[0]
-    save_signals(user["id"], request_signals(request))
     user["created_at"] = str(user["created_at"])
     return JSONResponse(status_code=201, content=user)
 
 
 @app.post("/auth/login")
-def login(body: Login, request: Request):
+def login(body: Login):
     rows = query("SELECT id, password_hash FROM users WHERE email = :email", {"email": body.email})
     if not rows or not bcrypt.checkpw(body.password.encode(), rows[0]["password_hash"].encode()):
         raise HTTPException(401, "Invalid credentials")
-    save_signals(rows[0]["id"], request_signals(request))
     return {"token": jwt.encode({"user_id": rows[0]["id"]}, SECRET, algorithm="HS256")}
 
 
