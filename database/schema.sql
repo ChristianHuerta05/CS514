@@ -36,7 +36,10 @@ CREATE TABLE orders (
   event_id   INT REFERENCES events(id),
   status     VARCHAR(20) DEFAULT 'pending',
   total      NUMERIC(10,2),
-  created_at TIMESTAMP DEFAULT now()
+  created_at TIMESTAMP DEFAULT now(),
+  purchase_pass_issued_at TIMESTAMP,
+  checkout_delay_ms INT,
+  velocity_flagged BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE tickets (
