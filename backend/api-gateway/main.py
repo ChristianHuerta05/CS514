@@ -22,6 +22,7 @@ URLS = {
     "venues": os.getenv("API_JACK_URL"),
     "orders": os.getenv("API_JURNE_URL"),
     "tickets": os.getenv("API_JURNE_URL"),
+    "trust": os.getenv("API_FELIPE_URL"),
 }
 
 HONEYPOT_EVENT_ID = 9999

@@ -1,20 +1,27 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { fetchEvent } from '../api/client'
+import { fetchEvent, getTrust } from '../api/client' 
 import { useCatalog } from '../catalog-state'
 import { isHoneypotEventId } from '../data/traps'
 import { dateLine, dateParts, money } from '../format'
 import { useSession } from '../session'
 
-const MAX_PER = 6
+const MAX_PER = 2
 
 export default function Show() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { getEvent } = useCatalog()
-  const { hold, setHold, left, blocked, markBlocked } = useSession()
+  const { hold, setHold, left, blocked, markBlocked, user } = useSession()
   const event = getEvent(id)
   const [qty, setQty] = useState({})
+
+
+  const [maxTickets, setMaxTickets] = useState(MAX_PER)
+// logging in -> ask server for ticket cap
+  useEffect(() => {
+    if(user?.token) getTrust(user.token).then((t) => setMaxTickets(t.max_tickets)).catch(() => {})
+  }, [user?.token])
 
   useEffect(() => {
     if (blocked) {
@@ -99,8 +106,8 @@ export default function Show() {
           <ul className="tiers">
             {event.ticket_types.map((tier) => {
               const remaining = left(tier)
-              const cap = Math.min(MAX_PER, remaining)
               const countForTier = qty[tier.id] || 0
+              const cap = Math.min(remaining, maxTickets - count + countForTier)
               return (
                 <li key={tier.id} className={remaining === 0 ? 'tier gone' : 'tier'}>
                   <div>
@@ -136,6 +143,7 @@ export default function Show() {
 
       <div className="holdbar">
         <p>{count === 0 ? 'Nothing held' : `${count} held · ${money(total, true)}`}</p>
+        <p className = "note"> Limit: {maxTickets} per show</p>
         <button type="button" onClick={takeToWindow} disabled={count === 0}>
           To the window
         </button>

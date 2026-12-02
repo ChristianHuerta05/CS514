@@ -133,3 +133,21 @@ export async function signup(body) {
 
   return data
 }
+
+//helper for the requests
+async function call(path, token, body){
+  const res = await  fetch(`${GATEWAY}${path}`, {
+    method:body ? `POST` : `GET`, 
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}`} : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+
+  const data = await readJson(res)
+  if(!res.ok) throw new Error(data?.detail || `Uh oh something went wrong`)
+  return data
+}
+
+export const login = (body) => call('/auth/login', null, body) // login retuns token 
+export const getTrust = (token) => call('/trust/me', token) // trust level & ticket cap
+export const sendCode = (token, phone) => call('/trust/send', token, {phone}) // demo for the verification code from this 'phone'
+export const confirmCode = (token, code) => call('/trust/confirm', token, {code}) // confirm the code 
