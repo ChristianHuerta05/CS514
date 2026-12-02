@@ -36,6 +36,8 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: JWT_SECRET
+        sync: false
       - key: SECRET_KEY_BASE
         generateValue: true
 
