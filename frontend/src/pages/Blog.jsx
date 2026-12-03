@@ -1,0 +1,102 @@
+export default function Blog() {
+  return (
+    <section className="account">
+      <p className="kicker">CS514 Database Project</p>
+      <br></br>
+      <h2>Phase 1 Presentation</h2>
+
+      <div style={{ marginBottom: "2rem" }}>
+        <h3>Jurne Smith</h3>
+        <p className="note">
+          Working on this ticketing system has helped me understand how backend
+          APIs and database transactions work together to support a real-world
+          application. My primary responsibility was developing the order and
+          ticket APIs, including handling order creation, payment, cancellation,
+          and ticket check-in. I also learned how important it is to manage
+          ticket inventory and ensure that database changes are handled
+          correctly. This project is unique because ticket scalping makes it
+          difficult for genuine fans to purchase tickets at fair prices, and we
+          aim to address this problem by enforcing purchase limits, managing
+          ticket availability, and validating tickets to create a more reliable
+          and fair ticketing experience.
+        </p>
+      </div>
+
+      <div style={{ marginBottom: "2rem" }}>
+        <h3>Jack Alleva</h3>
+        <p className="note">
+          This project aims to tackle the very real issue of scalpers and
+          resellers in the entertainment industry. It is a ticketing platform
+          built around a design philosophy of curbing scalpers and resellers as
+          much as possible through a robust suite of anti scalping features and
+          safeguards. My work was to develop the portion of the backend
+          endpoints concerning Events and Venues using Flask. This work has
+          taught me a lot about backend development and databases as well as
+          ensuring that frontend dependents had what they needed for
+          development. This project is unique because it is a problem almost
+          everybody relates to and is a genuinely useful idea with valuable real
+          world applications, making it something very interesting to work on.
+        </p>
+      </div>
+
+      <div style={{ marginBottom: "2rem" }}>
+        <h3>Jaiden Wright</h3>
+        <p className="note">
+          Fairseat was built in mind to deal with the issues of scalpers within
+          the entertainment industry. My role within this project was to design
+          the frontend. I specifically built the frontend so people could
+          actually use the listing and place an order with an account for each
+          live event. This work taught me how to integrate a frontend with
+          predefined backend APIs. I normally work with the backend so this was
+          a nice way to learn something new and I was able to improve my
+          frontend skills because I learned new ways of doing things. I find
+          this project interesting because I have been personally scammed of a
+          ticket due to people using bots to snag the tickets right as they drop
+          so it feels good to create something that protects the genuine and
+          real buyers.
+        </p>
+      </div>
+
+      <div style={{ marginBottom: "2rem" }}>
+        <h3>Christian Huerta</h3>
+        <p className="note">
+          Fairseat's goal is to create a ticketing platform that helps solve one
+          of the biggest issues users have when buying tickets. Many events are
+          in extremely high demand with very little supply, so ensuring that
+          everyone has a fair chance to get tickets to the events they want to
+          attend is very important. Fairseat helps solve this issue by reducing
+          scalpers and allowing real people to buy tickets at face value, unlike
+          many current ticketing applications, which actually profit from
+          resales and from scalpers reselling tickets at higher prices. The work
+          I have done has helped me learn more about database design and APIs,
+          especially regarding high-traffic apps that must be treated fairly.
+          Creating the initial design is one of the most important parts of
+          solving this issue, as it establishes the rules for how users can
+          purchase tickets. Making sure each ticket is unique and can belong to
+          only one person, while also storing information about the user buying
+          the ticket, helps ensure everyone has a fair chance of getting a
+          ticket and prevents bots from buying up many tickets.
+        </p>
+      </div>
+
+      <div style={{ marginBottom: "2rem" }}>
+        <h3>Felipe Munoz</h3>
+        <p className="note">
+          Fairseat is a concert ticketing website that was built to make sure
+          that tickets go to real fans and ensure that scalpers are unable to
+          purchase over the real fans. Most ticketing websites don't have that
+          extra edge that can help protect real fans from losing out on tickets
+          to their favorite shows. Our project works to combat any scalpers
+          using bots by using various different features such as ticket limits,
+          verification, and resale caps. These features ensure that the people
+          who purchase tickets are real fans and not just in it for the resale
+          markups. My work on this project will be working on the frontend and
+          making sure that the connection between the endpoints, making sure
+          that the different verification rules are met within their respective
+          spots connecting back to the database. Further showing the extent of
+          these rules in the frontend.
+        </p>
+      </div>
+    </section>
+  );
+}

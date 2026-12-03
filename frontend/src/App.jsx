@@ -2,6 +2,11 @@ import { Link, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import RequireOpen from './components/RequireOpen'
 import Account from './pages/Account'
+import Blog from './pages/Blog'
+import About from './pages/About'
+import Product from './pages/Product'
+import Database from './pages/Database'
+import SourceCode from './pages/SourceCode'
 import Home from './pages/Home'
 import Show from './pages/Show'
 import Stubs from './pages/Stubs'
@@ -44,6 +49,11 @@ export default function App() {
             </RequireOpen>
           }
         />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/product" element={<Product />} />
+        <Route path="/database" element={<Database />} />
+        <Route path="/source" element={<SourceCode />} />
         <Route
           path="*"
           element={
