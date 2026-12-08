@@ -3,7 +3,7 @@ export default function Blog() {
     <section className="account">
       <p className="kicker">CS514 Database Project</p>
       <br></br>
-      <h2>Phase 1 Presentation</h2>
+      <h2>Phase 2 Presentation</h2>
 
       <div style={{ marginBottom: "2rem" }}>
         <h3>Jurne Smith</h3>
@@ -25,17 +25,34 @@ export default function Blog() {
       <div style={{ marginBottom: "2rem" }}>
         <h3>Jack Alleva</h3>
         <p className="note">
-          This project aims to tackle the very real issue of scalpers and
-          resellers in the entertainment industry. It is a ticketing platform
-          built around a design philosophy of curbing scalpers and resellers as
-          much as possible through a robust suite of anti scalping features and
-          safeguards. My work was to develop the portion of the backend
-          endpoints concerning Events and Venues using Flask. This work has
-          taught me a lot about backend development and databases as well as
-          ensuring that frontend dependents had what they needed for
-          development. This project is unique because it is a problem almost
-          everybody relates to and is a genuinely useful idea with valuable real
-          world applications, making it something very interesting to work on.
+          This project, FairSeat, aims to tackle the very real issue of scalpers
+          and resellers in the entertainment industry. It is a ticketing
+          platform built around a design philosophy of curbing scalpers and
+          resellers as much as possible through a robust suite of anti scalping
+          features and safeguards. The features the team has implemented so far
+          have pushed FairSeat’s anti scalping capabilities forward, and it's
+          been good to see working examples of how scalpers and resellers can be
+          hindered.
+        </p>
+        <p className="note">
+          My work was to develop the portion of the backend endpoints concerning
+          Events and Venues using Flask. Additionally, I added the waiting room
+          queue feature, which gives users random positions in a queue before
+          sale start, and time based positions after sale start. It also capped
+          repeat network access, and let users out from the queue at a fixed
+          rate, giving them a temporary purchase pass. My anti scalping feature
+          contributed to making it easier for real fans to get tickets. Seeing
+          my feature and work live on the frontend and actually contributing to
+          our mission was great to see.
+        </p>
+        <p className="note">
+          This work has taught me a lot about backend development and databases
+          as well as ensuring that frontend dependents had what they needed for
+          development. It also taught me how to implement and handle specific
+          features with multiple capabilities and dependencies. This project is
+          unique because it is a problem almost everybody relates to and is a
+          genuinely useful idea with valuable real world applications, making it
+          something very interesting to work on.
         </p>
       </div>
 
