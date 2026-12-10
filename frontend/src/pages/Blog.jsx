@@ -8,17 +8,22 @@ export default function Blog() {
       <div style={{ marginBottom: "2rem" }}>
         <h3>Jurne Smith</h3>
         <p className="note">
-          Working on this ticketing system has helped me understand how backend
-          APIs and database transactions work together to support a real-world
-          application. My primary responsibility was developing the order and
-          ticket APIs, including handling order creation, payment, cancellation,
-          and ticket check-in. I also learned how important it is to manage
-          ticket inventory and ensure that database changes are handled
-          correctly. This project is unique because ticket scalping makes it
-          difficult for genuine fans to purchase tickets at fair prices, and we
-          aim to address this problem by enforcing purchase limits, managing
-          ticket availability, and validating tickets to create a more reliable
-          and fair ticketing experience.
+          Working on this ticketing system has helped me understand how backend APIs 
+          and database transactions work together to support a real-world application. 
+          My primary responsibility was developing the order and ticket APIs, including 
+          order creation, payment processing, cancellation, and ticket check-in.
+        </p>
+        <p className="note">
+          I also created a checkout velocity system to monitor how quickly users complete 
+          purchases. This helped identify unusually fast transactions that could indicate 
+          automated purchasing or scalping activity, allowing the system to flag suspicious
+          orders and improve fairness.
+        </p>
+        <p className="note">
+          This project is unique because ticket scalping makes it difficult for genuine fans 
+          to purchase tickets at fair prices. Our system addresses this issue by enforcing 
+          purchase limits, managing ticket availability, validating tickets, and monitoring 
+          checkout behavior to create a more reliable and equitable ticketing experience.
         </p>
       </div>
 

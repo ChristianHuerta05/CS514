@@ -12,6 +12,8 @@ class OrdersController < ApplicationController
       pass_issued_at ? ((Time.current - pass_issued_at) * 1000).round : nil
 
     Order.transaction do
+
+
       @order = current_user.orders.create!(
         event: event,
         status: "pending",
@@ -20,6 +22,7 @@ class OrdersController < ApplicationController
         checkout_delay_ms: checkout_delay_ms,
         velocity_flagged: checkout_delay_ms.present? && checkout_delay_ms < 1_000
       )
+
 
       params[:items].each do |item|
         ticket_type = TicketType.find(item[:ticket_type_id])
