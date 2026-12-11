@@ -112,11 +112,24 @@ export default function Blog() {
           using bots by using various different features such as ticket limits,
           verification, and resale caps. These features ensure that the people
           who purchase tickets are real fans and not just in it for the resale
-          markups. My work on this project will be working on the frontend and
-          making sure that the connection between the endpoints, making sure
-          that the different verification rules are met within their respective
-          spots connecting back to the database. Further showing the extent of
-          these rules in the frontend.
+          markups. 
+        </p>
+        <p className="note">
+          My work on this project was working on the frontend and
+          making sure that the connection between the endpoints. I maade sure
+          that the different verification rules were met within their respective
+          spots  and enforced connecting back to the database. Further showing 
+          that these tiered verification methods were displayed back onto the frontend. 
+          The users being able to connect their unique phone numbers and that their 
+          tiers were properly diaplayed for which rules applied to them. 
+        </p>
+         <p className="note">
+          Overall this project showed me a lot on how both the frontend and the backend 
+          of systems interact with eachother. As well as showing me how to work on a 
+          feature that depends on other parts of the system to work well together since 
+          both the ticket limits and queue both depended on the users tier. This project 
+          really builds on being able to securely gather your tickets as a real fan 
+          by creating reliable features that fans can depend on. 
         </p>
       </div>
     </section>
