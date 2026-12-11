@@ -82,22 +82,36 @@ export default function Blog() {
       <div style={{ marginBottom: "2rem" }}>
         <h3>Christian Huerta</h3>
         <p className="note">
-          Fairseat's goal is to create a ticketing platform that helps solve one
-          of the biggest issues users have when buying tickets. Many events are
-          in extremely high demand with very little supply, so ensuring that
-          everyone has a fair chance to get tickets to the events they want to
-          attend is very important. Fairseat helps solve this issue by reducing
-          scalpers and allowing real people to buy tickets at face value, unlike
-          many current ticketing applications, which actually profit from
-          resales and from scalpers reselling tickets at higher prices. The work
-          I have done has helped me learn more about database design and APIs,
-          especially regarding high-traffic apps that must be treated fairly.
-          Creating the initial design is one of the most important parts of
-          solving this issue, as it establishes the rules for how users can
-          purchase tickets. Making sure each ticket is unique and can belong to
-          only one person, while also storing information about the user buying
-          the ticket, helps ensure everyone has a fair chance of getting a
-          ticket and prevents bots from buying up many tickets.
+          My work on Fairseat really showed me how important database design is
+          in an app, even though it sits far back from the user. The database is
+          ultimately what drives different architecture and code decisions for
+          the entire project. The part I worked on was the household purchase
+          limit. This prevents scalpers by stopping one person from getting
+          around the ticket cap by making a bunch of unverified accounts. When a
+          user saves their billing info, the backend hashes the card number and
+          also stores the normalized billing address. These all get stored in a
+          user_signals table so the system can fingerprint accounts and track
+          users.
+        </p>
+        <p className="note">
+          The limit is applied by using the household endpoint, which uses a
+          self join on the user_signals table to connect accounts that could be
+          the same user. An account that has the same card or address as the
+          user is classified as the user, so it then adds up the total amount of
+          tickets bought by those accounts and uses that total to check if it's
+          under the ticket limit for the event. The endpoint ultimately returns
+          how many tickets that household owns and also how many are left, which
+          can decide if they can purchase more tickets.
+        </p>
+        <p className="note">
+          This project is unique as it solves an issue that affects many people
+          and that many big ticket companies don’t actively solve, scalpers.
+          Many other platforms have inefficient ways to detect scalpers who have
+          made many accounts, so this closes that loophole and aims to stop
+          them. In implementing this feature, I gained experience using joins,
+          aggregate functions, and some schema design, as they were all needed
+          to support this feature. It was also very rewarding to see the feature
+          live and working on the website along with everyone else's features.
         </p>
       </div>
 
