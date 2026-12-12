@@ -64,43 +64,77 @@ export default function Product() {
         </p>
 
         <p className="note" style={{ marginTop: "0.75rem" }}>
-          <strong>Purchase Limits</strong>
+          <strong>Household Purchase Limits</strong>
         </p>
         <p className="note">
-          - Each event has its own limit on how many tickets one account can
-          purchase
+          - Accounts that share payment inforrmation or billing address are 
+          grouped together into a household 
         </p>
         <p className="note">
-          - The limit counts across all separate orders, not just a single
-          purchase
+          - Each event has its own limit to how many tickets one household 
+          is allowed to purchase 
+        </p>
+        <p className="note">
+          - The limit is created so that orders for tickets are counted 
+          even across seperate orders , not just single purchases 
         </p>
 
         <p className="note" style={{ marginTop: "0.75rem" }}>
-          <strong>Fan Verification</strong>
+          <strong>Waiting Room</strong>
         </p>
         <p className="note">
-          - Users verify their identity on their Account Profile
+          - Users who join an event are given random positions in the queue, 
+          which hinders bots from mass joining and gaining positional advantages
         </p>
         <p className="note">
-          - Admins can mark high-demand events as verified accounts only for a
-          period to ensure verified fans buy first
+          - Once a sale is opened up the users are let in at a fixed rate 
+          and given a purchase pass that expires after 10 minutes , with 
+          a purchase pass being required for checkout 
+        </p>
+        <p className="note">
+          - Each network is capped at 3 queue spots for an event, refreshing 
+          and rejoining the queue does not give new position
         </p>
 
         <p className="note" style={{ marginTop: "0.75rem" }}>
-          <strong>Suspicious Activity Detection</strong>
+          <strong>Checkout Velocity</strong>
         </p>
         <p className="note">
-          - Accounts that hit buying limits across many events are flagged for
-          review
+          - Fairseat flags any checkout that happens faster than a person could 
+          comeplte it 
         </p>
         <p className="note">
-          - Accounts sharing the same address or payment method are flagged for
-          review
+          - The users purchase is given a timestamp and Fairseat records the checkout 
+          delay, if a delay is less than 1 second the purchase is flagged  
+        </p>
+
+        <p className="note" style={{ marginTop: " 0.75rem"}}>
+          <strong>Tiered Identity Verification</strong>
         </p>
         <p className="note">
-          - Admins can review flagged accounts and suspend them or cancel
-          orders, releasing tickets back to other fans
+          - Every Account has a trust level of 0 for unverified and 1 for verified; 
+          unverified accounts can purchase up to 2 tickets and verified accounts 
+          can purchase up to 4 
         </p>
+        <p className="note">
+          - Users verify their accounts with their phone numbers tied to their account
+        </p>
+        <p>
+          - Verified users placed ahead of unverified in queue before sale , and given 
+          head start after a sale 
+        </p>
+
+        <p className="note" style={{ marginTop: "0.75rem"}}>
+          <strong>Bait API Endpoint</strong>
+        </p>
+        <p className="note">
+          - Hidden endpoint that returns an unlisted event that real users cannot see 
+        </p>
+        <p className="note">
+          - Bots that scrape API and try to buy from the event are then timedout and 
+          have their account flagged 
+        </p>
+
 
         <p className="note" style={{ marginTop: "0.75rem" }}>
           <strong>Fair Resale and Transfers</strong>
@@ -117,7 +151,7 @@ export default function Product() {
       <div style={{ marginBottom: "2rem" }}>
         <h3>Fan Instructions</h3>
         <p className="note">
-          A fan can go from sign up to owning a ticket in 5 steps:
+          A fan can go from sign up to owning a ticket in 6 steps:
         </p>
 
         <p className="note" style={{ marginTop: "0.75rem" }}>
@@ -132,7 +166,7 @@ export default function Product() {
           <strong>2. Get Verified</strong>
         </p>
         <p className="note">
-          Verify as a real fan to make high-demand tickets easier to purchase.
+          Verify with phone number as a real fan to make high-demand tickets easier to purchase.
         </p>
 
         <p className="note" style={{ marginTop: "0.75rem" }}>
@@ -143,16 +177,23 @@ export default function Product() {
           range.
         </p>
 
-        <p className="note" style={{ marginTop: "0.75rem" }}>
-          <strong>4. Buy Tickets</strong>
+        <p className="note" style={{ marginTop: "0.75rem"}}>
+          <strong>4. Join Queue</strong>
         </p>
-        <p className="note">
-          Select an event, choose a quantity, and proceed to the window to
-          complete payment.
+        <p>
+          Select event and join queue to be able to purchase tickets 
         </p>
 
         <p className="note" style={{ marginTop: "0.75rem" }}>
-          <strong>5. View Tickets</strong>
+          <strong>5. Buy Tickets</strong>
+        </p>
+        <p className="note">
+          Choose a quantity, and proceed to the window to
+          complete payment within purchase pass time
+        </p>
+
+        <p className="note" style={{ marginTop: "0.75rem" }}>
+          <strong>6. View Tickets</strong>
         </p>
         <p className="note">
           Go to the Stubs tab to view every ticket purchased, along with the
@@ -164,6 +205,7 @@ export default function Product() {
         </p>
         <p className="note">- Lower the quantity to the allowed limit</p>
         <p className="note">- Complete verification if the event requires it</p>
+        <p className="note">-Rejoin waiting room if purchase pass has expired</p>
         <p className="note">
           - Review your account for any pending flags on recent purchases
         </p>
