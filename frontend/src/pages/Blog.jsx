@@ -64,18 +64,13 @@ export default function Blog() {
       <div style={{ marginBottom: "2rem" }}>
         <h3>Jaiden Wright</h3>
         <p className="note">
-          Fairseat was built in mind to deal with the issues of scalpers within
-          the entertainment industry. My role within this project was to design
-          the frontend. I specifically built the frontend so people could
-          actually use the listing and place an order with an account for each
-          live event. This work taught me how to integrate a frontend with
-          predefined backend APIs. I normally work with the backend so this was
-          a nice way to learn something new and I was able to improve my
-          frontend skills because I learned new ways of doing things. I find
-          this project interesting because I have been personally scammed of a
-          ticket due to people using bots to snag the tickets right as they drop
-          so it feels good to create something that protects the genuine and
-          real buyers.
+          Fairseat was built to deal with the issue of scalpers in the entertainment industry. My main role in this project was designing and building the frontend. I built it so people could browse the listings, create an account, join the waiting room for a show, and place an order for each live event. Since the frontend component ties everything from the backend together, I went through and made sure every single scalper implementation and base feature of the website worked correctly. This taught me a lot about testing with giving different inputs and correctly reading documentation to ensure I am completing every single step correctly.
+        </p>
+        <p className="note">
+          My anti-scalping feature was a honeypot event built into the API gateway. The gateway adds a fake show which is sent to the user but is never displayed. This is done to catch bots that scrape api endpoints and try a bunch of different combinations. No regular user will be able to go to the honeypot unless they use a specific request or read the network traffic. The bots that scrape the API do not know the difference from a real show vs a fake show so this would ban and block any account that accesses the honeypot show.
+        </p>
+        <p className="note">
+          This work taught me how to integrate a frontend with backend APIs, and how to handle the different responses and errors that come back from several services. I normally prefer to work on the backend of projects because that is where I am most comfortable and knowledgeable but it is nice to work on something different and I feel I really expanded my skills as a developer through this project. I also learned how bots behave through doing research about how web scrapers and bots interact with websites which curated my honeypot scalper feature. This project is interesting because anyone can make a ticket seller website but the real features come through bot detection because that is what is hard to implement when creating a website like this. You have to think of unique ways to do stuff while not interfering with the base implementation of the website and a normal user experience. 
         </p>
       </div>
 
