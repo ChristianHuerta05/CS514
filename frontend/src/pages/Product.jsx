@@ -67,7 +67,7 @@ export default function Product() {
           <strong>Household Purchase Limits</strong>
         </p>
         <p className="note">
-          - Accounts that share payment inforrmation or billing address are 
+          - Accounts that share payment information or billing address are 
           grouped together into a household 
         </p>
         <p className="note">
@@ -76,7 +76,7 @@ export default function Product() {
         </p>
         <p className="note">
           - The limit is created so that orders for tickets are counted 
-          even across seperate orders , not just single purchases 
+          even across separate orders ,not just single purchases 
         </p>
 
         <p className="note" style={{ marginTop: "0.75rem" }}>
@@ -88,7 +88,7 @@ export default function Product() {
         </p>
         <p className="note">
           - Once a sale is opened up the users are let in at a fixed rate 
-          and given a purchase pass that expires after 10 minutes , with 
+          and given a purchase pass that expires after 10 minutes, with 
           a purchase pass being required for checkout 
         </p>
         <p className="note">
@@ -101,14 +101,14 @@ export default function Product() {
         </p>
         <p className="note">
           - Fairseat flags any checkout that happens faster than a person could 
-          comeplte it 
+          comeplete it 
         </p>
         <p className="note">
           - The users purchase is given a timestamp and Fairseat records the checkout 
           delay, if a delay is less than 1 second the purchase is flagged  
         </p>
 
-        <p className="note" style={{ marginTop: " 0.75rem"}}>
+        <p className="note" style={{ marginTop: "0.75rem"}}>
           <strong>Tiered Identity Verification</strong>
         </p>
         <p className="note">
@@ -119,8 +119,8 @@ export default function Product() {
         <p className="note">
           - Users verify their accounts with their phone numbers tied to their account
         </p>
-        <p>
-          - Verified users placed ahead of unverified in queue before sale , and given 
+        <p className="note">
+          - Verified users placed ahead of unverified in queue before sale ,and given 
           head start after a sale 
         </p>
 
@@ -131,7 +131,7 @@ export default function Product() {
           - Hidden endpoint that returns an unlisted event that real users cannot see 
         </p>
         <p className="note">
-          - Bots that scrape API and try to buy from the event are then timedout and 
+          - Bots that scrape API and try to buy from the event are then timed out and 
           have their account flagged 
         </p>
 
@@ -180,7 +180,7 @@ export default function Product() {
         <p className="note" style={{ marginTop: "0.75rem"}}>
           <strong>4. Join Queue</strong>
         </p>
-        <p>
+        <p className="note">
           Select event and join queue to be able to purchase tickets 
         </p>
 
@@ -205,7 +205,7 @@ export default function Product() {
         </p>
         <p className="note">- Lower the quantity to the allowed limit</p>
         <p className="note">- Complete verification if the event requires it</p>
-        <p className="note">-Rejoin waiting room if purchase pass has expired</p>
+        <p className="note">- Rejoin waiting room if purchase pass has expired</p>
         <p className="note">
           - Review your account for any pending flags on recent purchases
         </p>
